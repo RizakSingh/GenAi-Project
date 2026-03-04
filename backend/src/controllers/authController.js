@@ -1,10 +1,10 @@
 const User = require("../models/User")
 const bcrypt = require("bcryptjs")
 const jwt = require("jsonwebtoken")
-
+const BlacklistToken = require("../models/BlacklistToken")
 
 // REGISTER
-const registerUser = async (req,res)=>{
+async function registerUser(req,res){
 
     try{
 
@@ -46,7 +46,7 @@ const registerUser = async (req,res)=>{
 
 
 // LOGIN
-const loginUser = async (req,res)=>{
+async function loginUser(req,res){
 
     try{
 
@@ -83,8 +83,37 @@ const loginUser = async (req,res)=>{
 
 }
 
+async function logoutUser(req,res){
+
+try{
+
+ const token = req.cookies.token
+
+ if(!token){
+    return res.status(400).json({message:"No token provided"})
+ }
+
+ await BlacklistToken.create({
+    token
+ })
+
+ res.clearCookie("token")
+
+ res.json({
+    message:"Logged out successfully"
+ })
+
+}catch(error){
+
+    res.status(500).json({message:error.message})
+
+}
+
+}
+
 
 module.exports = {
     registerUser,
-    loginUser
+    loginUser,
+    logoutUser
 }
